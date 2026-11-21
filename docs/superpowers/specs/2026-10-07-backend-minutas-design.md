@@ -278,7 +278,7 @@ Herramientas: `pytest`, `ruff` y `mypy`.
 - Docker Compose con API y PostgreSQL; una sola imagen para desarrollo y producción, configurada por variables de entorno.
 - Migraciones de Alembic como paso separado del arranque, con el rol dueño de las tablas.
 - Nube a definir, probablemente AWS (brief D15); el diseño no depende del proveedor.
-- Un solo dominio (`minutas.app`, provisorio) con un proxy que reparte por ruta: `/api/*` a la API y el resto al front, en servidores distintos. La cookie de sesión y la ausencia de CORS dependen de eso: el panel y la API tienen que compartir sitio.
+- Un solo dominio (`morfeed.app`: el nombre es Morfeed, la extensión es provisoria) con un proxy que reparte por ruta: `/api/*` a la API y el resto al front, en servidores distintos. La cookie de sesión y la ausencia de CORS dependen de eso: el panel y la API tienen que compartir sitio.
 - La API confía en los headers `X-Forwarded-*` solo si vienen del proxy (`--proxy-headers` y `--forwarded-allow-ips`), y el proxy tiene que soportar SSE.
 - Una sola instancia de la API mientras las imágenes estén en disco.
 
