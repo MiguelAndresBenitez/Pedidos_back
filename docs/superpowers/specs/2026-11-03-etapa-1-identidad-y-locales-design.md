@@ -478,10 +478,10 @@ Mismas reglas de salida que la consola de la 1a.
 | Error | Respuesta |
 | --- | --- |
 | `slug_invalido`, `slug_reservado`, `whatsapp_invalido`, `zona_horaria_invalida`, `franja_ambigua`, `horarios_superpuestos`, `franja_corta_la_hora_de_corte`, `dato_del_local_invalido` | 422 (categoría `ReglaDeNegocioIncumplida`) |
-| `imagen_invalida`, `imagen_demasiado_grande` | 422 |
-| `slug_en_uso`, `local_modificado_en_paralelo`, `admin_ya_invitado` | 409 |
+| `imagen_invalida`, `imagen_demasiado_grande`, `email_invalido` (consola) | 422 |
+| `slug_en_uso`, `local_modificado_en_paralelo`, `admin_ya_invitado`, `email_repetido` (consola) | 409 |
 | `version_requerida` | 428 |
-| `local_no_encontrado`, `imagen_no_encontrada` | 404 |
+| `local_no_encontrado`, `imagen_no_encontrada`, `usuario_no_encontrado` (consola) | 404 |
 | `token_invalido`, `sesion_requerida` (además borra la cookie) | 401 |
 | `servicio_de_google_no_disponible` | 503 |
 | `usuario_no_habilitado`, `local_suspendido`, `origen_no_permitido` | 403 |
@@ -492,4 +492,4 @@ Las categorías `NoAutenticado` (401) y `AccesoDenegado` (403) se suman en `comp
 
 Resueltos el 2026-11-13 (ver Decisiones tomadas): restricción de exclusión (no va), regla del WhatsApp, próxima apertura y Sección 4 de la 1a. Resueltos el 2026-11-14 (revisión del diseño de la 1b): políticas de `membresias`, unidades de trabajo de Identidad, resolución de la sesión del panel, mecanismo del límite de subida y unicidad del email de `usuarios` (único solo entre pendientes; ver Login con Google), reparto de la sesión, `sesiones` y su purga, `Origin`, adaptador de Google, vista del panel, suspensión antes de procesar imágenes, pruebas de la 1b, bloqueo entre solicitudes con `ETag`/`If-Match` obligatorio y cookie `__Host-` también en desarrollo (ver Decisiones tomadas), y `nonce` en el login (entra en la 1b: no se vuelve a tocar auth). Resuelto el 2026-11-15: Sección 4 de la 1b con los cuerpos de auth y del panel.
 
-1. **Plan de implementación** de la 1b. Su primera tarea: que `composicion.py` deje de importar `minutas.api.rutas_publicas` (hoy la raíz de composición depende de la capa HTTP), antes de que la 1b sume routers. Otra tarea temprana: `GET /tiendas/{slug}` devuelve hoy el día de las franjas como número (`DiaDeLaSemana` es un `IntEnum`); pasa a código de texto (`"lunes"`), según la convención de cuerpos del spec general.
+1. **Plan de implementación** de la 1b: escrito el 2026-11-29 en `docs/plans/2026-11-21-etapa-1b-identidad/`, empezando por los dos pendientes de este punto (la composición sin la capa HTTP y el día de las franjas como texto).

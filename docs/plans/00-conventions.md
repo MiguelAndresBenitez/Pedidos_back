@@ -117,6 +117,7 @@ self._estado.asegurar_modificable()  # Activo no hace nada; Suspendido lanza Loc
 - Guard clauses `asegurar_<condicion>` (`if` + `raise`)
 - Expresiones booleanas y aritméticas que calculan un valor sin elegir comportamiento (`and`, `any(...)`, `%`, `max(...)`)
 - Mappers de infraestructura (base → dominio): eligen la clase a partir del dato guardado, preferentemente con una tabla de despacho (`{"activo": Activo, "suspendido": Suspendido}`)
+- Mappers de modelos de lectura (aplicación → vista, como la vista de la tienda o del panel): pueden elegir la variante con un `match` exhaustivo sobre las variantes del dominio y `assert_never`, así mypy marca el lugar si se suma una variante
 - Manejadores de excepciones (excepción → HTTP)
 - Tests
 
@@ -130,3 +131,4 @@ self._estado.asegurar_modificable()  # Activo no hace nada; Suspendido lanza Loc
 | 2026-10-28 | `tests/soporte/` con `pythonpath = ["tests"]` para tipar fixtures; marca `integracion`; SQL como constantes `text(...)`; alcances de commit fijos | Extracción tras 10 tareas, aprobada por el usuario | Etapa 0: 01, 09, 10, 12, 13 |
 | 2026-11-03 | Condicionales: se prohíbe el `if` que elige comportamiento, no el patrón; variantes por polimorfismo y State solo para máquinas de estados reales. Se permiten guard clauses y expresiones booleanas | "Usar State" obligaba al patrón completo donde no hay transiciones (por ejemplo, "abierto ahora"); aprobado por el usuario | Etapa 1 en adelante |
 | 2026-11-13 | Bloqueo optimista para agregados con varios actores y raíz de composición con `CasosDeUso` | Decisiones del diseño de la etapa 1a, aprobadas por el usuario | Etapa 1a en adelante |
+| 2026-11-29 | Los mappers de modelos de lectura pueden usar `match` exhaustivo con `assert_never` | Ya lo usaba `crear_vista_de_tienda` en `main`; la revisión del plan de la 1b pidió dejarlo escrito para que no quede como desvío tácito; aprobado por el usuario | Etapa 1b en adelante |
