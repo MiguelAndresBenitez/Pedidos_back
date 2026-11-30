@@ -36,10 +36,11 @@ async def test_dar_de_alta_admin_de_un_slug_inexistente_falla_como_en_locales(
         await casos.dar_de_alta_admin.ejecutar("no-existe", Email("ana@ejemplo.com"))
 
 
-def modulos_importados(paquete: Path) -> set[str]:
-    """Los módulos que importa cualquier archivo del paquete."""
+def modulos_importados(ruta: Path) -> set[str]:
+    """Los módulos que importa un archivo, o cualquier archivo de un paquete."""
+    archivos = [ruta] if ruta.is_file() else sorted(ruta.rglob("*.py"))
     importados: set[str] = set()
-    for archivo in paquete.rglob("*.py"):
+    for archivo in archivos:
         for nodo in ast.walk(ast.parse(archivo.read_text())):
             if isinstance(nodo, ast.ImportFrom) and nodo.module:
                 importados.add(nodo.module)
@@ -50,12 +51,14 @@ def modulos_importados(paquete: Path) -> set[str]:
 
 def test_la_composicion_no_importa_la_capa_http() -> None:
     importados = modulos_importados(Path(minutas.composicion.__file__))
+    assert "minutas.locales.aplicacion.panel_del_local" in importados
     assert not [modulo for modulo in importados if modulo.startswith("minutas.api")]
 
 
 def test_identidad_no_importa_locales() -> None:
     """Se comunican por puertos que define Identidad; el puente vive en la composición."""
     importados = modulos_importados(Path(minutas.identidad.__file__).parent)
+    assert importados
     assert not [modulo for modulo in importados if modulo.startswith("minutas.locales")]
 
 
