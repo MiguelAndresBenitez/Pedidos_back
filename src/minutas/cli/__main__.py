@@ -46,15 +46,30 @@ def crear_parser() -> argparse.ArgumentParser:
     reactivar = subcomandos.add_parser("reactivar-local", help="Reactiva un local suspendido")
     reactivar.add_argument("--slug", required=True)
     reactivar.set_defaults(ejecutar=comandos.reactivar_local)
+
+    alta_admin = subcomandos.add_parser("alta-admin", help="Invita a un email como admin")
+    alta_admin.add_argument("--slug", required=True)
+    alta_admin.add_argument("--email", required=True)
+    alta_admin.set_defaults(ejecutar=comandos.alta_admin)
+
+    revocar = subcomandos.add_parser("revocar-sesiones", help="Cierra las sesiones de un usuario")
+    quien = revocar.add_mutually_exclusive_group(required=True)
+    quien.add_argument("--email")
+    quien.add_argument("--usuario-id", help="Si varios usuarios comparten el email")
+    revocar.set_defaults(ejecutar=comandos.revocar_sesiones)
+
+    purgar = subcomandos.add_parser("purgar-sesiones", help="Borra las sesiones vencidas (cron)")
+    purgar.set_defaults(ejecutar=comandos.purgar_sesiones)
     return parser
 
 
 async def correr(argv: Sequence[str], servicios: Servicios) -> int:
     """Ejecuta un comando y devuelve el código de salida: 0 si funcionó, 1 si no."""
     argumentos = crear_parser().parse_args(argv)
-    # Solo el comando y el slug: los argumentos pueden traer datos personales (el WhatsApp).
-    # Por la misma razón el mensaje de error no se registra: puede repetir el WhatsApp escrito.
-    registro = structlog.get_logger().bind(comando=argumentos.comando, slug=argumentos.slug)
+    # Solo el comando y el slug: los argumentos pueden traer datos personales (WhatsApp, email).
+    # Por la misma razón el mensaje de error no se registra: puede repetirlos.
+    slug = getattr(argumentos, "slug", None)
+    registro = structlog.get_logger().bind(comando=argumentos.comando, slug=slug)
     casos = crear_casos_de_uso(servicios)
     try:
         mensaje = await argumentos.ejecutar(argumentos, casos, servicios.reloj.ahora())
