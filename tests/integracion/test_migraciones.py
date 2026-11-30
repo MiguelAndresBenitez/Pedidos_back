@@ -9,7 +9,7 @@ from soporte.esquema import crear_configuracion_alembic
 
 pytestmark = pytest.mark.integracion
 
-TABLAS_DE_LA_APP = ["franjas_horarias", "locales"]
+TABLAS_DE_LA_APP = ["franjas_horarias", "locales", "membresias", "sesiones", "usuarios"]
 
 
 async def consultar_version_y_duenio(dsn: str) -> tuple[str | None, str | None]:
@@ -38,7 +38,7 @@ async def listar_tablas_con_permisos_de_app(dsn: str) -> list[str]:
     return [fila["tablename"] for fila in filas]
 
 
-def test_migrar_hasta_head_deja_la_version_0002_con_owner_como_duenio(
+def test_migrar_hasta_head_deja_la_version_0003_con_owner_como_duenio(
     base_de_prueba: BaseDePrueba,
 ) -> None:
     configuracion = crear_configuracion_alembic(base_de_prueba.url_owner())
@@ -49,7 +49,7 @@ def test_migrar_hasta_head_deja_la_version_0002_con_owner_como_duenio(
     finally:
         command.downgrade(configuracion, "base")
 
-    assert version == "0002"
+    assert version == "0003"
     assert duenio == "minutas_owner"
 
 
