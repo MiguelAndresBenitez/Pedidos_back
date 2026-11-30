@@ -9,7 +9,8 @@ from sqlalchemy.ext.asyncio import (
 
 
 def crear_motor(url: str) -> AsyncEngine:
-    return create_async_engine(url, pool_pre_ping=True)
+    """`hide_parameters`: un error de base no muestra los valores (emails, tokens) en los logs."""
+    return create_async_engine(url, pool_pre_ping=True, hide_parameters=True)
 
 
 def crear_fabrica_de_sesiones(motor: AsyncEngine) -> async_sessionmaker[AsyncSession]:

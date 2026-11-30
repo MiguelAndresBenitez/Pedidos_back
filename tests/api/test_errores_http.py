@@ -9,7 +9,9 @@ from minutas.compartido.dominio.errores import (
     LimiteExcedido,
     NoAutenticado,
     NoEncontrado,
+    PrecondicionRequerida,
     ReglaDeNegocioIncumplida,
+    ServicioNoDisponible,
 )
 from minutas.compartido.infraestructura.configuracion import Configuracion
 from soporte.servicios_en_memoria import ServiciosEnMemoria
@@ -27,6 +29,8 @@ def app(configuracion: Configuracion, memoria: ServiciosEnMemoria) -> FastAPI:
         "no-encontrado": NoEncontrado("No existe"),
         "conflicto": Conflicto("Choca con otro dato"),
         "limite": LimiteExcedido("Demasiados pedidos"),
+        "sin-version": PrecondicionRequerida("Falta la versión"),
+        "no-disponible": ServicioNoDisponible("Google no responde"),
         "no-autenticado": NoAutenticado("Iniciá sesión"),
         "acceso-denegado": AccesoDenegado("No podés hacer esto"),
         "inesperado": RuntimeError("secreto interno"),
@@ -50,6 +54,8 @@ def app(configuracion: Configuracion, memoria: ServiciosEnMemoria) -> FastAPI:
         ("no-encontrado", 404, "no_encontrado", "No existe"),
         ("conflicto", 409, "conflicto", "Choca con otro dato"),
         ("limite", 429, "limite_excedido", "Demasiados pedidos"),
+        ("sin-version", 428, "precondicion_requerida", "Falta la versión"),
+        ("no-disponible", 503, "servicio_no_disponible", "Google no responde"),
         ("no-autenticado", 401, "no_autenticado", "Iniciá sesión"),
         ("acceso-denegado", 403, "acceso_denegado", "No podés hacer esto"),
     ],

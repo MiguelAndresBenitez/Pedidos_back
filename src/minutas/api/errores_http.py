@@ -19,7 +19,9 @@ from minutas.compartido.dominio.errores import (
     LimiteExcedido,
     NoAutenticado,
     NoEncontrado,
+    PrecondicionRequerida,
     ReglaDeNegocioIncumplida,
+    ServicioNoDisponible,
 )
 from minutas.compartido.infraestructura.registro import obtener_contexto
 
@@ -31,7 +33,9 @@ ESTADOS_POR_CATEGORIA: dict[type[ErrorDeDominio], HTTPStatus] = {
     NoEncontrado: HTTPStatus.NOT_FOUND,
     Conflicto: HTTPStatus.CONFLICT,
     ReglaDeNegocioIncumplida: HTTPStatus.UNPROCESSABLE_ENTITY,
+    PrecondicionRequerida: HTTPStatus.PRECONDITION_REQUIRED,
     LimiteExcedido: HTTPStatus.TOO_MANY_REQUESTS,
+    ServicioNoDisponible: HTTPStatus.SERVICE_UNAVAILABLE,
     ErrorDeDominio: HTTPStatus.BAD_REQUEST,
 }
 
