@@ -58,6 +58,30 @@ async def test_escribir_sin_if_match_responde_428(admin: httpx.AsyncClient) -> N
     assert respuesta.json()["code"] == "version_requerida"
 
 
+async def test_escribir_con_un_etag_debil_funciona_como_el_fuerte(
+    admin: httpx.AsyncClient,
+) -> None:
+    # Un proxy que comprime (nginx con gzip) debilita el ETag: `W/"0"` es la misma versión.
+    respuesta = await admin.put(
+        "/api/v1/panel/local/datos", json=DATOS, headers={"If-Match": 'W/"0"'}
+    )
+
+    assert respuesta.status_code == HTTPStatus.OK
+    assert respuesta.headers["etag"] == '"1"'
+
+
+@pytest.mark.parametrize("valor", ["abc", "*", '"0", "1"', "W/abc"])
+async def test_escribir_con_un_if_match_que_no_es_una_version_responde_428(
+    admin: httpx.AsyncClient, valor: str
+) -> None:
+    respuesta = await admin.put(
+        "/api/v1/panel/local/datos", json=DATOS, headers={"If-Match": valor}
+    )
+
+    assert respuesta.status_code == HTTPStatus.PRECONDITION_REQUIRED
+    assert respuesta.json()["code"] == "version_requerida"
+
+
 async def test_actualizar_datos_normaliza_y_responde_el_etag_nuevo(
     admin: httpx.AsyncClient,
 ) -> None:

@@ -8,8 +8,9 @@ from fastapi import Depends, Request, Response
 from minutas.compartido.dominio.errores import PrecondicionRequerida
 from minutas.locales.aplicacion.version_del_local import VersionDelLocal
 
-# Un ETag fuerte con la versión: `"3"`. No es un hash del cuerpo, es la versión del local.
-PATRON_DE_ETAG = re.compile(r'"([0-9]{1,9})"')
+# Un ETag con la versión: `"3"`. No es un hash del cuerpo, es la versión del local, así que se
+# acepta también el débil (`W/"3"`) en que un proxy que comprime convierte al fuerte.
+PATRON_DE_ETAG = re.compile(r'(?:W/)?"([0-9]{1,9})"')
 
 
 class VersionRequerida(PrecondicionRequerida):
