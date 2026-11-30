@@ -6,15 +6,18 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from minutas import __version__
+from minutas.api.cookies import manejar_sesion_requerida
 from minutas.api.errores_http import registrar_manejadores_de_errores
 from minutas.api.middleware_de_origen import MiddlewareDeOrigen
 from minutas.api.middleware_de_solicitud import MiddlewareDeSolicitud
+from minutas.api.rutas_de_auth import router_de_auth
 from minutas.api.rutas_de_imagenes import router_de_imagenes
 from minutas.api.rutas_de_tiendas import router_de_tiendas
 from minutas.api.salud import router_de_salud
 from minutas.compartido.infraestructura.configuracion import Configuracion
 from minutas.compartido.infraestructura.registro import configurar_registro
 from minutas.composicion import Servicios, crear_casos_de_uso, crear_servicios
+from minutas.identidad.dominio.errores import SesionRequerida
 
 
 def crear_app(configuracion: Configuracion, servicios: Servicios) -> FastAPI:
@@ -35,7 +38,9 @@ def crear_app(configuracion: Configuracion, servicios: Servicios) -> FastAPI:
     app.include_router(router_de_salud)
     app.include_router(router_de_tiendas)
     app.include_router(router_de_imagenes)
+    app.include_router(router_de_auth)
     registrar_manejadores_de_errores(app)
+    app.add_exception_handler(SesionRequerida, manejar_sesion_requerida)
     return app
 
 

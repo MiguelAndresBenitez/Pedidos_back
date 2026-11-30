@@ -74,9 +74,12 @@ def crear_problema(
     )
 
 
-async def manejar_error_de_dominio(_: Request, excepcion: Exception) -> JSONResponse:
-    error = cast(ErrorDeDominio, excepcion)
+def crear_problema_de_dominio(error: ErrorDeDominio) -> JSONResponse:
     return crear_problema(obtener_estado_por_error(error), error.codigo, error.mensaje)
+
+
+async def manejar_error_de_dominio(_: Request, excepcion: Exception) -> JSONResponse:
+    return crear_problema_de_dominio(cast(ErrorDeDominio, excepcion))
 
 
 async def manejar_error_http(_: Request, excepcion: Exception) -> JSONResponse:
@@ -97,13 +100,24 @@ async def manejar_solicitud_invalida(_: Request, excepcion: Exception) -> JSONRe
     )
 
 
-async def manejar_error_inesperado(_: Request, excepcion: Exception) -> JSONResponse:
+def crear_problema_inesperado(excepcion: Exception) -> JSONResponse:
     structlog.get_logger().error("error_no_controlado", exc_info=excepcion)
     respuesta = crear_problema(
         HTTPStatus.INTERNAL_SERVER_ERROR, "error_interno", "Ocurrió un error inesperado"
     )
     respuesta.headers[CABECERA_ID_DE_SOLICITUD] = str(obtener_contexto().get("request_id", ""))
     return respuesta
+
+
+async def manejar_error_inesperado(_: Request, excepcion: Exception) -> JSONResponse:
+    return crear_problema_inesperado(excepcion)
+
+
+def crear_respuesta_de_error(excepcion: Exception) -> JSONResponse:
+    """La misma traducción que los manejadores, para una ruta que tiene que retocar el error."""
+    if isinstance(excepcion, ErrorDeDominio):
+        return crear_problema_de_dominio(excepcion)
+    return crear_problema_inesperado(excepcion)
 
 
 def registrar_manejadores_de_errores(app: FastAPI) -> None:

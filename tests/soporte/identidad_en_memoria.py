@@ -9,7 +9,11 @@ from typing import Self
 
 from minutas.compartido.dominio.local_id import LocalId
 from minutas.identidad.dominio.email import Email
-from minutas.identidad.dominio.errores import AdminYaInvitado, TokenInvalido
+from minutas.identidad.dominio.errores import (
+    AdminYaInvitado,
+    ServicioDeGoogleNoDisponible,
+    TokenInvalido,
+)
 from minutas.identidad.dominio.identidad_verificada import IdentidadVerificada
 from minutas.identidad.dominio.membresia import Membresia
 from minutas.identidad.dominio.sesion import (
@@ -165,12 +169,15 @@ class VerificadorFalso:
     def __init__(self) -> None:
         self.identidades: dict[str, IdentidadVerificada] = {}
         self.ultimo_nonce: str | None = None
+        self.google_caido = False
 
     def registrar(self, credencial: str, sub: str, email: str) -> None:
         self.identidades[credencial] = IdentidadVerificada(sub, Email(email))
 
     async def verificar(self, credencial: str, nonce_esperado: str) -> IdentidadVerificada:
         self.ultimo_nonce = nonce_esperado
+        if self.google_caido:
+            raise ServicioDeGoogleNoDisponible("Google no responde")
         identidad = self.identidades.get(credencial)
         if identidad is None:
             raise TokenInvalido("La credencial de Google no es válida")
