@@ -129,9 +129,7 @@ class VerificadorDeGoogle:
         asegurar_email_verificado(datos)
         asegurar_nonce(datos, nonce_esperado)
         try:
-            return IdentidadVerificada(
-                sub=str(datos["sub"]), email=Email.desde_texto(datos["email"])
-            )
+            return IdentidadVerificada(sub=sub_de(datos), email=Email.desde_texto(datos["email"]))
         except (KeyError, TypeError, AttributeError, EmailInvalido) as error:
             raise TokenInvalido("La credencial de Google no trae una cuenta válida") from error
 
@@ -144,6 +142,14 @@ def kid_de(credencial: str) -> str | None:
         return None
     kid = cabecera.get("kid") if isinstance(cabecera, dict) else None
     return kid if isinstance(kid, str) else None
+
+
+def sub_de(datos: Mapping[str, Any]) -> str:
+    """El `sub` debe ser un texto no vacío: no se convierte nada a la fuerza."""
+    sub = datos["sub"]
+    if not isinstance(sub, str) or not sub:
+        raise TypeError("El sub no es un texto")
+    return sub
 
 
 def asegurar_emitido_por_google(datos: Mapping[str, Any]) -> None:
@@ -159,6 +165,10 @@ def asegurar_email_verificado(datos: Mapping[str, Any]) -> None:
 
 def asegurar_nonce(datos: Mapping[str, Any], esperado: str) -> None:
     """En tiempo constante: el `nonce` ata la credencial al navegador que pidió el login."""
-    recibido = str(datos.get("nonce", ""))
-    if not hmac.compare_digest(recibido.encode(), esperado.encode()):
+    if not esperado:
+        raise TokenInvalido("Falta el nonce esperado del inicio de sesión")
+    recibido = datos.get("nonce")
+    if not isinstance(recibido, str) or not hmac.compare_digest(
+        recibido.encode(), esperado.encode()
+    ):
         raise TokenInvalido("La credencial no corresponde a este inicio de sesión")

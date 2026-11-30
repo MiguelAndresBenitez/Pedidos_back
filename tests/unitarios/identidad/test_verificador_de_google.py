@@ -119,12 +119,22 @@ async def test_verificar_token_valido_devuelve_sub_y_email(
         pytest.param(firmar(sin=("email",)), id="sin email"),
         pytest.param(firmar(sin=("nonce",)), id="sin nonce"),
         pytest.param(firmar(nonce="b" * 64), id="otro nonce"),
+        pytest.param(firmar(nonce=123), id="nonce que no es texto"),
+        pytest.param(firmar(sub=123), id="sub que no es texto"),
+        pytest.param(firmar(sub=""), id="sub vacío"),
         pytest.param("no-es-un-jwt", id="basura"),
     ],
 )
 async def test_verificar_token_invalido_falla(verificador: VerificadorDeGoogle, token: str) -> None:
     with pytest.raises(TokenInvalido):
         await verificador.verificar(token, NONCE)
+
+
+async def test_verificar_sin_nonce_esperado_falla_aunque_el_token_no_traiga_nonce(
+    verificador: VerificadorDeGoogle,
+) -> None:
+    with pytest.raises(TokenInvalido):
+        await verificador.verificar(firmar(sin=("nonce",)), "")
 
 
 def test_duracion_de_cache_sale_de_max_age() -> None:
