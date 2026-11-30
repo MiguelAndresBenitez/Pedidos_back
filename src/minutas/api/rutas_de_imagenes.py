@@ -4,11 +4,12 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
 from minutas.api.dependencias import LectorInyectado
-from minutas.api.rutas_publicas import RUTA_DE_IMAGENES
 from minutas.locales.dominio.errores import ImagenInvalida, ImagenNoEncontrada
 from minutas.locales.dominio.imagen import NombreDeImagen
 
-router_de_imagenes = APIRouter(prefix=RUTA_DE_IMAGENES, tags=["imagenes"])
+PREFIJO_DE_IMAGENES = "/api/v1/imagenes"
+
+router_de_imagenes = APIRouter(prefix=PREFIJO_DE_IMAGENES, tags=["imagenes"])
 
 CACHE_DE_IMAGENES = "public, max-age=31536000, immutable"
 

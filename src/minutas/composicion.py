@@ -3,7 +3,6 @@
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from minutas.api.rutas_publicas import RUTA_DE_IMAGENES
 from minutas.compartido.aplicacion.reloj import Reloj
 from minutas.compartido.dominio.local_id import LocalId
 from minutas.compartido.infraestructura.base_de_datos import (
@@ -68,7 +67,9 @@ def crear_servicios(configuracion: Configuracion) -> Servicios:
     def crear_unidad_del_directorio() -> UnidadDeTrabajoDelDirectorio:
         return UnidadDelDirectorioSQLAlchemy(fabrica)
 
-    imagenes = AlmacenDeImagenesEnDisco(configuracion.directorio_de_imagenes, RUTA_DE_IMAGENES)
+    imagenes = AlmacenDeImagenesEnDisco(
+        configuracion.directorio_de_imagenes, configuracion.url_de_imagenes
+    )
     return Servicios(
         crear_unidad_del_local=crear_unidad_del_local,
         crear_unidad_del_directorio=crear_unidad_del_directorio,

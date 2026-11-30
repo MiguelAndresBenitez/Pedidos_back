@@ -11,6 +11,7 @@ from minutas.compartido.infraestructura.configuracion import Configuracion
 from soporte.servicios_en_memoria import ServiciosEnMemoria
 
 URL_APP = "postgresql+asyncpg://minutas_app:clave@localhost:5432/minutas"
+ORIGEN = "https://morfeed.app"
 
 
 @pytest.fixture
@@ -19,6 +20,8 @@ def configuracion(tmp_path: Path) -> Configuracion:
         url_base_de_datos=SecretStr(URL_APP),
         entorno="pruebas",
         directorio_de_imagenes=tmp_path / "imagenes",
+        google_client_id="minutas.apps.googleusercontent.com",
+        origenes_permitidos=frozenset({ORIGEN}),
     )
 
 

@@ -23,6 +23,8 @@ from soporte.reloj_fijo import RelojFijo
 
 pytestmark = pytest.mark.integracion
 
+ORIGEN = "https://morfeed.app"
+
 
 def horario_de_todo_el_dia() -> Horario:
     """Abierto toda la semana: cada franja va de un corte (06:00) hasta un minuto antes del otro."""
@@ -40,6 +42,8 @@ def configuracion(base_migrada: BaseDePrueba, tmp_path: Path) -> Configuracion:
     return Configuracion(
         url_base_de_datos=SecretStr(base_migrada.url_app()),
         directorio_de_imagenes=tmp_path / "imagenes",
+        google_client_id="minutas.apps.googleusercontent.com",
+        origenes_permitidos=frozenset({ORIGEN}),
     )
 
 
