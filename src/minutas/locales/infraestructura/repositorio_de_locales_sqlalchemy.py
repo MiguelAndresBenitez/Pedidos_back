@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from minutas.compartido.dominio.identificador import Identificador
 from minutas.compartido.dominio.local_id import LocalId
 from minutas.compartido.infraestructura.errores_de_base import viola_restriccion
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
 from minutas.locales.dominio.cierre_manual import (
     CierreHastaNuevoAviso,
     CierreManual,
@@ -66,7 +67,7 @@ class RepositorioDeLocalesSQLAlchemy:
         self._horario_leido: Horario | None = None
         self._version_leida: int | None = None
 
-    async def obtener(self) -> Local:
+    async def obtener(self, esperada: VersionDelLocal | None = None) -> Local:
         fila = (
             (
                 await self._sesion.execute(
@@ -78,6 +79,8 @@ class RepositorioDeLocalesSQLAlchemy:
         )
         if fila is None:
             raise LocalNoEncontrado("El local no existe")
+        if esperada is not None and fila["version"] != esperada.valor:
+            raise LocalModificadoEnParalelo(MENSAJE_DE_CONFLICTO)
         franjas = (
             await self._sesion.execute(
                 select(FRANJAS_HORARIAS)
@@ -111,6 +114,9 @@ class RepositorioDeLocalesSQLAlchemy:
         self._version_leida = leida + 1
         if local.horario != self._horario_leido:
             await self._reemplazar_franjas(local)
+
+    def version(self) -> VersionDelLocal:
+        return VersionDelLocal(self._version_a_comparar())
 
     def _version_a_comparar(self) -> int:
         if self._version_leida is None:

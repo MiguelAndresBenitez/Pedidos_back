@@ -5,6 +5,7 @@ from types import TracebackType
 from typing import Self
 
 from minutas.compartido.dominio.local_id import LocalId
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
 from minutas.locales.dominio.errores import LocalModificadoEnParalelo, LocalNoEncontrado, SlugEnUso
 from minutas.locales.dominio.local import Local
 from minutas.locales.dominio.slug import Slug
@@ -46,12 +47,19 @@ class RepositorioDeLocalesEnMemoria:
         self.pendiente: Local | None = None
         self.version_leida: int | None = None
 
-    async def obtener(self) -> Local:
+    async def obtener(self, esperada: VersionDelLocal | None = None) -> Local:
         guardado = self._base.locales.get(self._local_id)
         if guardado is None:
             raise LocalNoEncontrado("El local no existe")
+        if esperada is not None and self._base.versiones[self._local_id] != esperada.valor:
+            raise LocalModificadoEnParalelo("El local cambió mientras lo editabas")
         self.version_leida = self._base.versiones[self._local_id]
         return deepcopy(guardado)
+
+    def version(self) -> VersionDelLocal:
+        if self.version_leida is None:
+            raise RuntimeError("Antes de pedir la versión hay que obtener o agregar el local")
+        return VersionDelLocal(self.version_leida)
 
     async def agregar(self, local: Local) -> None:
         assert local.id == self._local_id, "RLS: solo se inserta el local fijado"

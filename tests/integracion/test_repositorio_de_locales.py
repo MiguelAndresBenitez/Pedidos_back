@@ -6,6 +6,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from minutas.compartido.dominio.local_id import LocalId
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
 from minutas.locales.dominio.cierre_manual import CierrePorJornada
 from minutas.locales.dominio.dia_de_la_semana import DiaDeLaSemana
 from minutas.locales.dominio.errores import (
@@ -229,3 +230,30 @@ async def test_guardar_sin_cambiar_el_horario_no_reescribe_las_franjas(
 
     assert antes == despues
     assert len(antes) == 1
+
+
+async def test_obtener_con_la_version_esperada_y_exponer_la_nueva_al_guardar(
+    fabrica_de_sesiones: Fabrica,
+) -> None:
+    local = nuevo_local()
+    await agregar(fabrica_de_sesiones, local)
+
+    async with UnidadDelLocalSQLAlchemy(fabrica_de_sesiones, local.id) as unidad:
+        leido = await unidad.locales.obtener(VersionDelLocal(0))
+        assert unidad.locales.version() == VersionDelLocal(0)
+        leido.cerrar_hasta_nuevo_aviso()
+        await unidad.locales.guardar(leido)
+        assert unidad.locales.version() == VersionDelLocal(1)
+        await unidad.confirmar()
+
+
+async def test_obtener_con_una_version_vieja_falla_sin_cargar_el_local(
+    fabrica_de_sesiones: Fabrica,
+) -> None:
+    local = nuevo_local()
+    await agregar(fabrica_de_sesiones, local)
+    await modificar(fabrica_de_sesiones, local.id, Local.cerrar_hasta_nuevo_aviso)
+
+    async with UnidadDelLocalSQLAlchemy(fabrica_de_sesiones, local.id) as unidad:
+        with pytest.raises(LocalModificadoEnParalelo):
+            await unidad.locales.obtener(VersionDelLocal(0))

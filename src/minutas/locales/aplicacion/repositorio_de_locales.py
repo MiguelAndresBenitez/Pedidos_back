@@ -2,15 +2,22 @@
 
 from typing import Protocol
 
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
 from minutas.locales.dominio.local import Local
 
 
 class RepositorioDeLocales(Protocol):
-    async def obtener(self) -> Local:
+    async def obtener(self, esperada: VersionDelLocal | None = None) -> Local:
         """El local fijado, con sus franjas. Lanza `LocalNoEncontrado`.
 
-        Recuerda la versión leída: el bloqueo optimista compara contra ella al guardar.
+        Recuerda la versión leída: el bloqueo optimista compara contra ella al guardar. Con
+        una versión esperada distinta de la guardada, lanza `LocalModificadoEnParalelo` sin
+        cargar las franjas (el panel editaba un local viejo).
         """
+        ...
+
+    def version(self) -> VersionDelLocal:
+        """La versión leída o agregada; después de `guardar`, la nueva."""
         ...
 
     async def agregar(self, local: Local) -> None:
