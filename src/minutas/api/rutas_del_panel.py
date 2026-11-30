@@ -4,7 +4,9 @@ La dependencia de la sesión se aplica a todo el router: ninguna ruta del panel 
 olvidar. Toda escritura exige `If-Match` y responde la vista completa con el `ETag` nuevo.
 """
 
-from fastapi import APIRouter, Depends, Response
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, Request, Response
 
 from minutas.api.dependencias import (
     AhoraInyectado,
@@ -22,8 +24,13 @@ from minutas.api.esquemas_del_panel import (
     PanelSuspendidoHttp,
     crear_panel_http,
 )
+from minutas.api.lectura_de_archivo import leer_archivo_del_formulario
 from minutas.api.version_http import VersionEsperada, poner_etag
+from minutas.composicion import CasosDeUso
+from minutas.identidad.aplicacion.sesion_del_panel import SesionDelPanel
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
 from minutas.locales.aplicacion.vista_del_panel import VistaDelPanel
+from minutas.locales.dominio.imagen import TAMANIO_MAXIMO_DE_IMAGEN, TipoDeImagen
 
 PREFIJO_DEL_PANEL = "/api/v1/panel"
 
@@ -116,4 +123,47 @@ async def reabrir(
     response: Response,
 ) -> PanelRespondido:
     vista = await casos.reabrir.ejecutar(sesion.local_id, esperada, ahora)
+    return responder(vista, response)
+
+
+async def subir_imagen(
+    tipo: TipoDeImagen,
+    request: Request,
+    sesion: SesionDelPanel,
+    esperada: VersionDelLocal,
+    casos: CasosDeUso,
+    ahora: datetime,
+) -> VistaDelPanel:
+    """La sesión y el formato de `If-Match` ya están validados (son dependencias). El caso de
+    uso compara la versión y la suspensión, y recién después lee el cuerpo."""
+
+    async def leer() -> bytes:
+        return await leer_archivo_del_formulario(request, "archivo", TAMANIO_MAXIMO_DE_IMAGEN)
+
+    return await casos.subir_imagen_del_local.ejecutar(sesion.local_id, esperada, tipo, leer, ahora)
+
+
+@router_del_panel.post("/local/logo")
+async def subir_logo(
+    request: Request,
+    sesion: SesionInyectada,
+    esperada: VersionEsperada,
+    casos: CasosInyectados,
+    ahora: AhoraInyectado,
+    response: Response,
+) -> PanelRespondido:
+    vista = await subir_imagen(TipoDeImagen.LOGO, request, sesion, esperada, casos, ahora)
+    return responder(vista, response)
+
+
+@router_del_panel.post("/local/portada")
+async def subir_portada(
+    request: Request,
+    sesion: SesionInyectada,
+    esperada: VersionEsperada,
+    casos: CasosInyectados,
+    ahora: AhoraInyectado,
+    response: Response,
+) -> PanelRespondido:
+    vista = await subir_imagen(TipoDeImagen.PORTADA, request, sesion, esperada, casos, ahora)
     return responder(vista, response)
