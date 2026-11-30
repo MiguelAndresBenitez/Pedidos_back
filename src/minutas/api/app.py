@@ -13,6 +13,7 @@ from minutas.api.middleware_de_solicitud import MiddlewareDeSolicitud
 from minutas.api.rutas_de_auth import router_de_auth
 from minutas.api.rutas_de_imagenes import router_de_imagenes
 from minutas.api.rutas_de_tiendas import router_de_tiendas
+from minutas.api.rutas_del_panel import router_del_panel
 from minutas.api.salud import router_de_salud
 from minutas.compartido.infraestructura.configuracion import Configuracion
 from minutas.compartido.infraestructura.registro import configurar_registro
@@ -39,6 +40,7 @@ def crear_app(configuracion: Configuracion, servicios: Servicios) -> FastAPI:
     app.include_router(router_de_tiendas)
     app.include_router(router_de_imagenes)
     app.include_router(router_de_auth)
+    app.include_router(router_del_panel)
     registrar_manejadores_de_errores(app)
     app.add_exception_handler(SesionRequerida, manejar_sesion_requerida)
     return app
