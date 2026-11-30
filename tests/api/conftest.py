@@ -33,5 +33,8 @@ def app(configuracion: Configuracion, memoria: ServiciosEnMemoria) -> FastAPI:
 @pytest.fixture
 async def cliente(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     transporte = httpx.ASGITransport(app=app, raise_app_exceptions=False)
-    async with httpx.AsyncClient(transport=transporte, base_url="http://prueba") as cliente:
+    # Como el panel: HTTPS (httpx no manda una cookie `Secure` por HTTP) y el origen permitido.
+    async with httpx.AsyncClient(
+        transport=transporte, base_url="https://testserver", headers={"Origin": ORIGEN}
+    ) as cliente:
         yield cliente
