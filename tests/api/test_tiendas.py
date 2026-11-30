@@ -54,8 +54,8 @@ async def test_obtener_tienda_abierta_devuelve_los_datos_publicos(
         "modalidades": ["retiro"],
         "zona_horaria": "America/Argentina/Buenos_Aires",
         "horarios": [
-            {"dia": 4, "apertura": "19:00", "cierre": "01:00"},
-            {"dia": 5, "apertura": "19:00", "cierre": "01:00"},
+            {"dia": "viernes", "apertura": "19:00", "cierre": "01:00"},
+            {"dia": "sabado", "apertura": "19:00", "cierre": "01:00"},
         ],
         "logo_url": f"/api/v1/imagenes/{LOGO}",
         "portada_url": None,
