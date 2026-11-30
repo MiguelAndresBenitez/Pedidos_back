@@ -12,6 +12,8 @@ NivelDeRegistro = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 Entorno = Literal["desarrollo", "pruebas", "produccion"]
 # Un origen es esquema, host y puerto opcional, como lo manda el navegador: sin ruta ni barra.
 PATRON_DE_ORIGEN = re.compile(r"https?://[a-z0-9.-]+(:[0-9]+)?")
+# El navegador omite el puerto por defecto en `Origin`: un origen que lo escribe nunca coincide.
+PATRON_DE_PUERTO_POR_DEFECTO = re.compile(r"https://[^:]+:443|http://[^:]+:80")
 
 
 class Configuracion(BaseSettings):
@@ -42,9 +44,17 @@ class Configuracion(BaseSettings):
     @classmethod
     def validar_origenes(cls, origenes: frozenset[str]) -> frozenset[str]:
         """Un origen mal escrito haría responder 403 a toda escritura: mejor no arrancar."""
-        invalidos = sorted(origen for origen in origenes if not PATRON_DE_ORIGEN.fullmatch(origen))
+        invalidos = sorted(
+            origen
+            for origen in origenes
+            if not PATRON_DE_ORIGEN.fullmatch(origen)
+            or PATRON_DE_PUERTO_POR_DEFECTO.fullmatch(origen)
+        )
         if invalidos or not origenes:
-            raise ValueError(f"orígenes inválidos: {invalidos or 'ninguno'}")
+            raise ValueError(
+                f"orígenes inválidos: {invalidos or 'ninguno'} "
+                "(sin barra final ni ruta, y sin el puerto por defecto :443 / :80)"
+            )
         return origenes
 
     @model_validator(mode="after")

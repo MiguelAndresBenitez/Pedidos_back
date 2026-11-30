@@ -118,7 +118,15 @@ def test_configuracion_de_migraciones_lee_solo_la_url_del_owner(
 @pytest.mark.usefixtures("entorno_minimo")
 @pytest.mark.parametrize(
     "origenes",
-    ["https://morfeed.app/", "https://Morfeed.app", "morfeed.app", "https://a.app/panel", ","],
+    [
+        "https://morfeed.app/",
+        "https://Morfeed.app",
+        "morfeed.app",
+        "https://a.app/panel",
+        ",",
+        "https://morfeed.app:443",
+        "http://morfeed.app:80",
+    ],
 )
 def test_configuracion_con_un_origen_mal_escrito_falla(
     monkeypatch: pytest.MonkeyPatch, origenes: str
