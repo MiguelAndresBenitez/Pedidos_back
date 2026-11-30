@@ -36,6 +36,9 @@ services:
       MINUTAS_URL_BASE_DE_DATOS: postgresql+asyncpg://minutas_app:${MINUTAS_CLAVE_APP}@db:5432/minutas
       MINUTAS_NIVEL_DE_REGISTRO: ${MINUTAS_NIVEL_DE_REGISTRO:-INFO}
       MINUTAS_ENTORNO: desarrollo
+      MINUTAS_GOOGLE_CLIENT_ID: ${MINUTAS_GOOGLE_CLIENT_ID:?falta MINUTAS_GOOGLE_CLIENT_ID en .env}
+      MINUTAS_ORIGENES_PERMITIDOS: ${MINUTAS_ORIGENES_PERMITIDOS:?falta MINUTAS_ORIGENES_PERMITIDOS en .env}
+      MINUTAS_URL_DE_IMAGENES: ${MINUTAS_URL_DE_IMAGENES:-/api/v1/imagenes}
     volumes:
       - imagenes:/var/lib/minutas/imagenes
     ports:

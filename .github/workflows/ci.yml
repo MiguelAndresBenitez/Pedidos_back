@@ -41,6 +41,16 @@ jobs:
           --slug demo --nombre Demo --whatsapp "0351 15 512-3456"
       - name: Tienda pública
         run: curl --fail --silent --show-error http://127.0.0.1:8000/api/v1/tiendas/demo
+      - name: Invitación de un admin por consola
+        run: >-
+          docker compose exec -T api python -m minutas.cli alta-admin
+          --slug demo --email admin@ejemplo.com
+      - name: El panel pide sesión
+        run: >-
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}'
+          http://127.0.0.1:8000/api/v1/panel/local)" = 401
+      - name: Purga de sesiones
+        run: docker compose exec -T api python -m minutas.cli purgar-sesiones
       - name: Logs
         if: failure()
         run: docker compose logs
