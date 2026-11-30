@@ -2,17 +2,13 @@
 
 from collections.abc import Callable
 from datetime import datetime
-from enum import StrEnum
 
 from minutas.compartido.dominio.local_id import LocalId
-from minutas.locales.aplicacion.modificar_local import modificar_local
-from minutas.locales.aplicacion.unidades_de_trabajo import FabricaDeUnidadesDelLocal
+from minutas.locales.aplicacion.panel_del_local import PanelDelLocal
+from minutas.locales.aplicacion.tipo_de_cierre import TipoDeCierre
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
+from minutas.locales.aplicacion.vista_del_panel import VistaDelPanel
 from minutas.locales.dominio.local import Local
-
-
-class TipoDeCierre(StrEnum):
-    POR_HOY = "por_hoy"
-    HASTA_NUEVO_AVISO = "hasta_nuevo_aviso"
 
 
 def _cerrar_por_hoy(local: Local, ahora: datetime) -> None:
@@ -30,10 +26,12 @@ CIERRES_POR_TIPO: dict[TipoDeCierre, Callable[[Local, datetime], None]] = {
 
 
 class CerrarManualmente:
-    def __init__(self, crear_unidad: FabricaDeUnidadesDelLocal) -> None:
-        self._crear_unidad = crear_unidad
+    def __init__(self, panel: PanelDelLocal) -> None:
+        self._panel = panel
 
-    async def ejecutar(self, local_id: LocalId, tipo: TipoDeCierre, ahora: datetime) -> Local:
-        return await modificar_local(
-            self._crear_unidad, local_id, lambda local: CIERRES_POR_TIPO[tipo](local, ahora)
+    async def ejecutar(
+        self, local_id: LocalId, esperada: VersionDelLocal, tipo: TipoDeCierre, ahora: datetime
+    ) -> VistaDelPanel:
+        return await self._panel.modificar(
+            local_id, esperada, ahora, lambda local: CIERRES_POR_TIPO[tipo](local, ahora)
         )

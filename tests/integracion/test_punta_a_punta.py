@@ -13,6 +13,8 @@ from minutas.api.app import crear_app
 from minutas.cli.__main__ import correr
 from minutas.compartido.infraestructura.configuracion import Configuracion
 from minutas.composicion import Servicios, crear_casos_de_uso, crear_servicios
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
+from minutas.locales.aplicacion.vista_del_panel import PanelDisponible
 from minutas.locales.dominio.dia_de_la_semana import DiaDeLaSemana
 from minutas.locales.dominio.franja_horaria import FranjaHoraria
 from minutas.locales.dominio.horario import Horario
@@ -29,6 +31,10 @@ ORIGEN = "https://morfeed.app"
 def horario_de_todo_el_dia() -> Horario:
     """Abierto toda la semana: cada franja va de un corte (06:00) hasta un minuto antes del otro."""
     return Horario(tuple(FranjaHoraria(dia, time(6), time(5, 59)) for dia in DiaDeLaSemana))
+
+
+async def leer_foto() -> bytes:
+    return foto()
 
 
 def foto() -> bytes:
@@ -76,13 +82,18 @@ async def test_local_dado_de_alta_por_consola_abre_su_tienda_y_se_suspende(
     async with servicios.crear_unidad_del_directorio() as directorio:
         local_id = await directorio.directorio.obtener_local_id_por_slug(Slug("la-esquina"))
     ahora = servicios.reloj.ahora()
-    await casos.reemplazar_horario.ejecutar(local_id, horario_de_todo_el_dia(), ahora)
-    nombre = await casos.subir_imagen_del_local.ejecutar(local_id, TipoDeImagen.LOGO, foto())
+    horario = await casos.reemplazar_horario.ejecutar(
+        local_id, VersionDelLocal(0), horario_de_todo_el_dia(), ahora
+    )
+    panel = await casos.subir_imagen_del_local.ejecutar(
+        local_id, horario.version, TipoDeImagen.LOGO, leer_foto, ahora
+    )
+    assert isinstance(panel, PanelDisponible)
 
     tienda = (await cliente.get("/api/v1/tiendas/la-esquina")).json()
     assert tienda["abierto_ahora"] is True
     assert tienda["whatsapp"] == "5493515123456"
-    assert tienda["logo_url"] == f"/api/v1/imagenes/{nombre}"
+    assert tienda["logo_url"] == panel.logo_url
     logo = await cliente.get(tienda["logo_url"])
     assert logo.status_code == 200
     assert Image.open(io.BytesIO(logo.content)).size == (512, 512)

@@ -22,6 +22,7 @@ from minutas.locales.aplicacion.lector_de_imagenes import LectorDeImagenes
 from minutas.locales.aplicacion.locales_por_slug import LocalesPorSlug
 from minutas.locales.aplicacion.obtener_local_del_panel import ObtenerLocalDelPanel
 from minutas.locales.aplicacion.obtener_tienda import ObtenerTienda
+from minutas.locales.aplicacion.panel_del_local import PanelDelLocal
 from minutas.locales.aplicacion.procesador_de_imagenes import ProcesadorDeImagenes
 from minutas.locales.aplicacion.reabrir import Reabrir
 from minutas.locales.aplicacion.reactivar_local import ReactivarLocal
@@ -103,6 +104,7 @@ class CasosDeUso:
 def crear_casos_de_uso(servicios: Servicios) -> CasosDeUso:
     del_local = servicios.crear_unidad_del_local
     por_slug = LocalesPorSlug(servicios.crear_unidad_del_directorio, del_local)
+    panel = PanelDelLocal(del_local, servicios.almacen_de_imagenes)
     return CasosDeUso(
         dar_de_alta_local=DarDeAltaLocal(del_local),
         cambiar_slug=CambiarSlug(por_slug),
@@ -110,13 +112,13 @@ def crear_casos_de_uso(servicios: Servicios) -> CasosDeUso:
         suspender_local=SuspenderLocal(por_slug),
         reactivar_local=ReactivarLocal(por_slug),
         obtener_tienda=ObtenerTienda(por_slug, servicios.almacen_de_imagenes),
-        actualizar_datos_del_local=ActualizarDatosDelLocal(del_local),
-        reemplazar_horario=ReemplazarHorario(del_local),
-        cambiar_hora_de_corte=CambiarHoraDeCorte(del_local),
-        cerrar_manualmente=CerrarManualmente(del_local),
-        reabrir=Reabrir(del_local),
+        actualizar_datos_del_local=ActualizarDatosDelLocal(panel),
+        reemplazar_horario=ReemplazarHorario(panel),
+        cambiar_hora_de_corte=CambiarHoraDeCorte(panel),
+        cerrar_manualmente=CerrarManualmente(panel),
+        reabrir=Reabrir(panel),
         subir_imagen_del_local=SubirImagenDelLocal(
-            del_local, servicios.procesador_de_imagenes, servicios.almacen_de_imagenes
+            panel, servicios.procesador_de_imagenes, servicios.almacen_de_imagenes
         ),
-        obtener_local_del_panel=ObtenerLocalDelPanel(del_local),
+        obtener_local_del_panel=ObtenerLocalDelPanel(panel),
     )

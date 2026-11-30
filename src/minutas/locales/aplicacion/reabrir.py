@@ -1,14 +1,19 @@
 """Caso de uso del admin: quitar el cierre manual, vigente o no."""
 
+from datetime import datetime
+
 from minutas.compartido.dominio.local_id import LocalId
-from minutas.locales.aplicacion.modificar_local import modificar_local
-from minutas.locales.aplicacion.unidades_de_trabajo import FabricaDeUnidadesDelLocal
+from minutas.locales.aplicacion.panel_del_local import PanelDelLocal
+from minutas.locales.aplicacion.version_del_local import VersionDelLocal
+from minutas.locales.aplicacion.vista_del_panel import VistaDelPanel
 from minutas.locales.dominio.local import Local
 
 
 class Reabrir:
-    def __init__(self, crear_unidad: FabricaDeUnidadesDelLocal) -> None:
-        self._crear_unidad = crear_unidad
+    def __init__(self, panel: PanelDelLocal) -> None:
+        self._panel = panel
 
-    async def ejecutar(self, local_id: LocalId) -> Local:
-        return await modificar_local(self._crear_unidad, local_id, Local.reabrir)
+    async def ejecutar(
+        self, local_id: LocalId, esperada: VersionDelLocal, ahora: datetime
+    ) -> VistaDelPanel:
+        return await self._panel.modificar(local_id, esperada, ahora, Local.reabrir)
