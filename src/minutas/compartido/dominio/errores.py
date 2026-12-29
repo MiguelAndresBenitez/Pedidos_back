@@ -47,6 +47,18 @@ class AccesoDenegado(ErrorDeDominio):
     codigo = "acceso_denegado"
 
 
+class PrecondicionRequerida(ErrorDeDominio):
+    """Falta un dato que la operación exige para no pisar cambios ajenos (la versión)."""
+
+    codigo = "precondicion_requerida"
+
+
+class ServicioNoDisponible(ErrorDeDominio):
+    """Un servicio externo del que depende la operación no responde; se puede reintentar."""
+
+    codigo = "servicio_no_disponible"
+
+
 class LimiteExcedido(ErrorDeDominio):
     """Se superó un límite de uso."""
 

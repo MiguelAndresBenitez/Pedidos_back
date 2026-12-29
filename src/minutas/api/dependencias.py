@@ -1,4 +1,4 @@
-"""Dependencias de FastAPI: casos de uso, la hora de la solicitud y el lector de imágenes.
+"""Dependencias de FastAPI: casos de uso, la hora, el lector de imágenes y la sesión del panel.
 
 Las rutas no reciben `Servicios` entero: piden solo lo que usan.
 """
@@ -6,9 +6,12 @@ Las rutas no reciben `Servicios` entero: piden solo lo que usan.
 from datetime import datetime
 from typing import Annotated, cast
 
-from fastapi import Depends, Request
+from fastapi import Depends, Request, Response
 
+from minutas.api.cookies import COOKIE_DE_SESION, leer_cookie
 from minutas.composicion import CasosDeUso, Servicios
+from minutas.identidad.aplicacion.sesion_del_panel import SesionDelPanel
+from minutas.identidad.dominio.errores import SesionRequerida
 from minutas.locales.aplicacion.lector_de_imagenes import LectorDeImagenes
 
 
@@ -37,3 +40,21 @@ def obtener_lector_de_imagenes(servicios: ServiciosInyectados) -> LectorDeImagen
 
 
 LectorInyectado = Annotated[LectorDeImagenes, Depends(obtener_lector_de_imagenes)]
+
+
+async def obtener_sesion_del_panel(
+    request: Request, casos: CasosInyectados, ahora: AhoraInyectado
+) -> SesionDelPanel:
+    """Sin cookie, o con una sesión desconocida o vencida: 401 `sesion_requerida`."""
+    token = leer_cookie(request, COOKIE_DE_SESION)
+    if token is None:
+        raise SesionRequerida()
+    return await casos.obtener_sesion_vigente.ejecutar(token, ahora)
+
+
+SesionInyectada = Annotated[SesionDelPanel, Depends(obtener_sesion_del_panel)]
+
+
+def sin_cache(response: Response) -> None:
+    """Las respuestas con datos de la sesión no se guardan en ninguna caché."""
+    response.headers["Cache-Control"] = "no-store"

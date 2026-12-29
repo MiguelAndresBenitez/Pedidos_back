@@ -10,7 +10,7 @@ from soporte.base_de_prueba import BaseDePrueba
 
 RAIZ = Path(__file__).resolve().parents[2]
 # TRUNCATE no pasa por RLS: el owner vacía todo sin fijar un local.
-VACIAR_TABLAS = "TRUNCATE locales, franjas_horarias"
+VACIAR_TABLAS = "TRUNCATE locales, franjas_horarias, usuarios, sesiones, membresias"
 
 
 def crear_configuracion_alembic(url: str) -> Config:

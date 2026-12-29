@@ -31,7 +31,7 @@ La 1a es dominio puro y de bajo riesgo; la 1b suma lo que depende de Google, coo
 | Instancias | Una sola instancia de la API mientras las imágenes estén en disco. Antes de escalar, se pasa a S3. | — |
 | Login | Botón de Google en el panel; el backend verifica el ID token con `google-auth`, atado al navegador con un `nonce`. Solo entra quien el owner dio de alta. El primer login vincula la cuenta de Google (`sub`); los siguientes se buscan por `sub`. | Flujo con redirección y client secret: más código y un secreto que guardar. Identificar solo por email: el email de una cuenta de Google puede cambiar o reasignarse. |
 | Sesiones | Cookie `__Host-sesion` `HttpOnly` con token opaco; vencen tras 7 días sin uso y a los 30 días sí o sí. CSRF: `SameSite=Lax` + `Origin` permitido en toda escritura. El prefijo `__Host-` (y por lo tanto `Secure`) va siempre, también en desarrollo y en los tests. | Cookie configurable por entorno (sin `Secure` en desarrollo): una configuración equivocada en producción mandaría la sesión sin protección. Chrome y Firefox aceptan `Secure` en `http://localhost`; Safari no, y el equipo no lo usa (quien lo necesite levanta el front con HTTPS local). |
-| Despliegue | Un solo dominio (`minutas.app`, provisorio) con un proxy que reparte por ruta: `/api/*` al backend, el resto al front. Front y back en servidores distintos. | Subdominios: obliga a configurar CORS y cualquier subdominio cuenta como "mismo sitio". Dominios distintos: la cookie `Lax` no viaja. |
+| Despliegue | Un solo dominio (`morfeed.app`: el nombre es Morfeed, la extensión es provisoria) con un proxy que reparte por ruta: `/api/*` al backend, el resto al front. Front y back en servidores distintos. | Subdominios: obliga a configurar CORS y cualquier subdominio cuenta como "mismo sitio". Dominios distintos: la cookie `Lax` no viaja. |
 | Edición del panel | Bloqueo optimista entre solicitudes: el panel recibe la versión del local en un `ETag` y la devuelve en `If-Match` en toda escritura, obligatorio. | Bloqueo solo dentro de la transacción: un formulario viejo (la compu abierta desde hace rato mientras se editó desde el celular) pisaría los cambios sin aviso, sobre todo con el `PUT` de horarios que reemplaza la semana entera. |
 | Slug | Lo fija y lo cambia solo el owner por consola. 3 a 40 caracteres `a-z 0-9 -`, único, sin palabras reservadas (`api`, `panel`, `admin`…). Las reservadas se controlan al elegir el slug (alta y cambio), no al cargarlo: la lista puede crecer sin dejar locales existentes sin poder abrirse. | Que lo cambie el admin: rompería el link publicado en redes sin querer. |
 | Aislamiento | Toda escritura exige el local fijado en la transacción, sin excepción. Se leen sin local fijado solo `locales`, para resolver el slug, y `membresias`, para saber de qué local es el usuario de la sesión. | `locales` sin RLS: un descuido permitiría que un local escriba datos de otro. |
@@ -308,9 +308,9 @@ Set-Cookie: __Host-sesion=<token>; HttpOnly; Secure; SameSite=Lax; Path=/; Max-A
 ### Despliegue detrás del proxy
 
 ```
-minutas.app/api/...   → servidores de la API
-minutas.app/panel/... → front del panel
-minutas.app/{slug}    → front de la tienda
+morfeed.app/api/...   → servidores de la API
+morfeed.app/panel/... → front del panel
+morfeed.app/{slug}    → front de la tienda
 ```
 
 - La app define sus rutas con `/api/v1`; el proxy no recorta el prefijo. `/salud` queda fuera de `/api`, para el balanceador.
@@ -415,7 +415,7 @@ Todos los cuerpos siguen la convención del spec general (sin sobre, `snake_case
   "cambio_pendiente": {"zona_horaria": "America/Argentina/Buenos_Aires", "hora_de_corte": "05:00", "desde_jornada": "2026-11-17"},
   "horarios": [{"dia": "viernes", "apertura": "19:00", "cierre": "01:30"}],
   "cierre_manual": {"tipo": "por_hoy", "jornada": "2026-11-15"},
-  "logo_url": "https://minutas.app/api/v1/imagenes/0193….webp",
+  "logo_url": "https://morfeed.app/api/v1/imagenes/0193….webp",
   "portada_url": null,
   "abierto_ahora": false,
   "proxima_apertura": "2026-11-16T22:00:00Z"
@@ -478,10 +478,10 @@ Mismas reglas de salida que la consola de la 1a.
 | Error | Respuesta |
 | --- | --- |
 | `slug_invalido`, `slug_reservado`, `whatsapp_invalido`, `zona_horaria_invalida`, `franja_ambigua`, `horarios_superpuestos`, `franja_corta_la_hora_de_corte`, `dato_del_local_invalido` | 422 (categoría `ReglaDeNegocioIncumplida`) |
-| `imagen_invalida`, `imagen_demasiado_grande` | 422 |
-| `slug_en_uso`, `local_modificado_en_paralelo`, `admin_ya_invitado` | 409 |
+| `imagen_invalida`, `imagen_demasiado_grande`, `email_invalido` (consola) | 422 |
+| `slug_en_uso`, `local_modificado_en_paralelo`, `admin_ya_invitado`, `email_repetido` (consola) | 409 |
 | `version_requerida` | 428 |
-| `local_no_encontrado`, `imagen_no_encontrada` | 404 |
+| `local_no_encontrado`, `imagen_no_encontrada`, `usuario_no_encontrado` (consola) | 404 |
 | `token_invalido`, `sesion_requerida` (además borra la cookie) | 401 |
 | `servicio_de_google_no_disponible` | 503 |
 | `usuario_no_habilitado`, `local_suspendido`, `origen_no_permitido` | 403 |
@@ -492,4 +492,4 @@ Las categorías `NoAutenticado` (401) y `AccesoDenegado` (403) se suman en `comp
 
 Resueltos el 2026-11-13 (ver Decisiones tomadas): restricción de exclusión (no va), regla del WhatsApp, próxima apertura y Sección 4 de la 1a. Resueltos el 2026-11-14 (revisión del diseño de la 1b): políticas de `membresias`, unidades de trabajo de Identidad, resolución de la sesión del panel, mecanismo del límite de subida y unicidad del email de `usuarios` (único solo entre pendientes; ver Login con Google), reparto de la sesión, `sesiones` y su purga, `Origin`, adaptador de Google, vista del panel, suspensión antes de procesar imágenes, pruebas de la 1b, bloqueo entre solicitudes con `ETag`/`If-Match` obligatorio y cookie `__Host-` también en desarrollo (ver Decisiones tomadas), y `nonce` en el login (entra en la 1b: no se vuelve a tocar auth). Resuelto el 2026-11-15: Sección 4 de la 1b con los cuerpos de auth y del panel.
 
-1. **Plan de implementación** de la 1b. Su primera tarea: que `composicion.py` deje de importar `minutas.api.rutas_publicas` (hoy la raíz de composición depende de la capa HTTP), antes de que la 1b sume routers. Otra tarea temprana: `GET /tiendas/{slug}` devuelve hoy el día de las franjas como número (`DiaDeLaSemana` es un `IntEnum`); pasa a código de texto (`"lunes"`), según la convención de cuerpos del spec general.
+1. **Plan de implementación** de la 1b: escrito el 2026-11-29 en `docs/plans/2026-11-21-etapa-1b-identidad/`, empezando por los dos pendientes de este punto (la composición sin la capa HTTP y el día de las franjas como texto).

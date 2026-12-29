@@ -41,7 +41,7 @@ class TiendaNoDisponible:
 type VistaDeTienda = TiendaDisponible | TiendaNoDisponible
 
 
-def _url(local: Local, tipo: TipoDeImagen, url_de: UrlDeImagen) -> str | None:
+def url_de_imagen(local: Local, tipo: TipoDeImagen, url_de: UrlDeImagen) -> str | None:
     nombre = local.imagenes.get(tipo)
     return None if nombre is None else url_de(nombre)
 
@@ -58,8 +58,8 @@ def _disponible(local: Local, ahora: datetime, url_de: UrlDeImagen) -> TiendaDis
         modalidades=tuple(sorted(datos.modalidades)),
         zona_horaria=local.zona_horaria_en(ahora).nombre,
         franjas=local.horario.franjas,
-        logo_url=_url(local, TipoDeImagen.LOGO, url_de),
-        portada_url=_url(local, TipoDeImagen.PORTADA, url_de),
+        logo_url=url_de_imagen(local, TipoDeImagen.LOGO, url_de),
+        portada_url=url_de_imagen(local, TipoDeImagen.PORTADA, url_de),
         abierto_ahora=local.esta_abierto(ahora),
         proxima_apertura=local.proxima_apertura(ahora),
     )

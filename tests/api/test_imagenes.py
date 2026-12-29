@@ -6,6 +6,7 @@ import httpx
 import pytest
 
 from minutas.api.app import crear_app
+from minutas.api.rutas_de_imagenes import PREFIJO_DE_IMAGENES
 from minutas.compartido.infraestructura.configuracion import Configuracion
 from minutas.locales.infraestructura.almacen_de_imagenes_en_disco import AlmacenDeImagenesEnDisco
 from soporte.servicios_en_memoria import ServiciosEnMemoria
@@ -54,3 +55,8 @@ async def test_obtener_imagen_con_barras_codificadas_no_llega_a_la_ruta(
     # El %2F se decodifica antes de rutear: queda un path de varios segmentos que ninguna ruta
     # acepta, así que responde el 404 genérico y no el de la imagen.
     assert respuesta.json()["code"] == "ruta_inexistente"
+
+
+def test_la_url_de_imagenes_por_defecto_es_la_de_la_ruta(configuracion: Configuracion) -> None:
+    """El almacén arma las URLs con la configuración; la ruta las sirve con su prefijo."""
+    assert configuracion.url_de_imagenes == PREFIJO_DE_IMAGENES

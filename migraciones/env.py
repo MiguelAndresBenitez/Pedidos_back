@@ -8,10 +8,11 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from minutas.compartido.infraestructura.configuracion import ConfiguracionDeMigraciones
 from minutas.compartido.infraestructura.metadata import METADATA
+from minutas.identidad.infraestructura import tablas as tablas_de_identidad
 from minutas.locales.infraestructura import tablas as tablas_de_locales
 
 # Importar los módulos de tablas las registra en METADATA, que Alembic compara con la base.
-CONTEXTOS_CON_TABLAS = (tablas_de_locales,)
+CONTEXTOS_CON_TABLAS = (tablas_de_locales, tablas_de_identidad)
 
 
 def obtener_url() -> str:
